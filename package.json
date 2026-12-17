@@ -21,6 +21,11 @@
     "db:generate": "npm run prisma:generate --workspace=@resume-intelligence/database",
     "db:migrate": "npm run prisma:migrate --workspace=@resume-intelligence/database",
     "db:studio": "npm run prisma:studio --workspace=@resume-intelligence/database",
+    "db:format": "npm run prisma:format --workspace=@resume-intelligence/database",
+    "db:validate": "npm run prisma:validate --workspace=@resume-intelligence/database",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:status": "docker compose ps postgres",
     "prepare": "husky"
   },
   "devDependencies": {
