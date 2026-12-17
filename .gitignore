@@ -1,0 +1,8 @@
+# Dependencies present in the workspace
+node_modules/
+
+
+
+# env files
+.env
+.env.*
