@@ -1,4 +1,5 @@
 # resume_intelligence
+
 Resume Parser and Insight Dashboard
 
 Recruiters and hiring platforms receive thousands of resumes in varied formats (PDF, DOCX, etc.), making it difficult to:

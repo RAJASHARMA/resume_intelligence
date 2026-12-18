@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ResumeStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  resumes      Resume[]
+
+  @@map("users")
+}
+
+model Resume {
+  id               String       @id @default(uuid()) @db.Uuid
+  userId           String       @map("user_id") @db.Uuid
+  user             User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  originalFileName String       @map("original_file_name") @db.VarChar(255)
+  storedFileName   String       @map("stored_file_name") @db.VarChar(255)
+  filePath         String       @map("file_path")
+  mimeType         String       @map("mime_type") @db.VarChar(255)
+  fileSize         Int          @map("file_size")
+  rawText          String?      @map("raw_text") @db.Text
+  candidateName    String?      @map("candidate_name") @db.VarChar(255)
+  email            String?      @db.VarChar(255)
+  phone            String?      @db.VarChar(50)
+  location         String?      @db.VarChar(255)
+  totalExperience  Decimal?     @map("total_experience") @db.Decimal(5, 2)
+  status           ResumeStatus @default(PENDING)
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@map("resumes")
+}

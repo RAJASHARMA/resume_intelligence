@@ -1,0 +1,56 @@
+{
+  "name": "resume-intelligence",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Resume Parser and Insight Dashboard",
+  "workspaces": [
+    "apps/api",
+    "apps/web",
+    "packages/database"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev --workspace=@resume-intelligence/api\" \"npm run dev --workspace=@resume-intelligence/web\"",
+    "dev:api": "npm run dev --workspace=@resume-intelligence/api",
+    "dev:web": "npm run dev --workspace=@resume-intelligence/web",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:generate": "npm run prisma:generate --workspace=@resume-intelligence/database",
+    "db:migrate": "npm run prisma:migrate --workspace=@resume-intelligence/database",
+    "db:studio": "npm run prisma:studio --workspace=@resume-intelligence/database",
+    "db:format": "npm run prisma:format --workspace=@resume-intelligence/database",
+    "db:validate": "npm run prisma:validate --workspace=@resume-intelligence/database",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:status": "docker compose ps postgres",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.19.0",
+    "@commitlint/cli": "^19.8.0",
+    "@commitlint/config-conventional": "^19.8.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.19.0",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.18",
+    "globals": "^15.14.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.4.3",
+    "prettier": "^3.5.0",
+    "typescript-eslint": "^8.24.0"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,jsonc,md,yml,yaml,css,scss,html}": "prettier --write"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
