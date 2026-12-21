@@ -1,17 +1,14 @@
 import type { Request, Response } from 'express';
 
+import type {
+  AuthErrorResponseDto,
+  LoginDto,
+  LoginResponseDto,
+  RegisterDto,
+  RegisterResponseDto,
+} from '../dtos/auth.dto';
+import { toPublicUserDto } from '../mappers/user.mapper';
 import { registerUser, loginUser } from '../services/auth.Service';
-
-type RegisterRequestBody = {
-  name: string;
-  email: string;
-  password: string;
-};
-
-type LoginRequestBody = {
-  email: string;
-  password: string;
-};
 
 type AuthServiceError = Error & { statusCode: number };
 type DatabaseError = Error & { code: string };
@@ -31,17 +28,18 @@ const hasErrorCode = (error: unknown): error is DatabaseError => {
 };
 
 export const register = async (
-  req: Request<Record<string, string>, unknown, RegisterRequestBody>,
-  res: Response,
+  req: Request<Record<string, string>, unknown, RegisterDto>,
+  res: Response<RegisterResponseDto | AuthErrorResponseDto>,
 ) => {
   try {
     const result = await registerUser(req.body);
+    const user = toPublicUserDto(result);
 
     return res.status(201).json({
       success: true,
       message: 'User registered successfully',
       data: {
-        user: result,
+        user,
       },
     });
   } catch (error: unknown) {
@@ -52,7 +50,10 @@ export const register = async (
       });
     }
 
-    if (hasErrorCode(error) && error.code === '23505') {
+    if (
+      hasErrorCode(error) &&
+      (error.code === '23505' || error.code === 'P2002')
+    ) {
       return res.status(409).json({
         success: false,
         message: 'Email already registered',
@@ -69,17 +70,18 @@ export const register = async (
 };
 
 export const login = async (
-  req: Request<Record<string, string>, unknown, LoginRequestBody>,
-  res: Response,
+  req: Request<Record<string, string>, unknown, LoginDto>,
+  res: Response<LoginResponseDto | AuthErrorResponseDto>,
 ) => {
   try {
     const result = await loginUser(req.body);
+    const user = toPublicUserDto(result.user);
 
     return res.status(200).json({
       success: true,
       message: 'Login successful',
       data: {
-        user: result.user,
+        user,
         token: result.token,
       },
     });

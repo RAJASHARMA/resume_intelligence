@@ -2,8 +2,19 @@ import { findByEmail, create } from '../models/user';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 
+const authError = (
+  message: string,
+  statusCode: number,
+): Error & { statusCode: number } => {
+  return Object.assign(new Error(message), { statusCode });
+};
+
 const generateToken = (userId: string) => {
-  return jwt.sign({ sub: String(userId) }, process.env.JWT_SECRET, {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('JWT_SECRET is not configured');
+  }
+  return jwt.sign({ sub: String(userId) }, secret, {
     expiresIn: '1h',
   });
 };
@@ -15,7 +26,7 @@ export const registerUser = async (data: {
 }) => {
   const existingUser = await findByEmail(data.email);
   if (existingUser) {
-    throw new Error('User already exists');
+    throw authError('Email already registered', 409);
   }
 
   const passwordHash = await bcrypt.hash(data.password, 12);
@@ -29,14 +40,14 @@ export const registerUser = async (data: {
 export const loginUser = async (data: { email: string; password: string }) => {
   const user = await findByEmail(data.email);
   if (!user) {
-    throw new Error('User not found');
+    throw authError('Invalid email or password', 401);
   }
   const isPasswordValid = await bcrypt.compare(
     data.password,
     user.passwordHash,
   );
   if (!isPasswordValid) {
-    throw new Error('Invalid password');
+    throw authError('Invalid email or password', 401);
   }
   return { user, token: generateToken(user.id) };
 };
