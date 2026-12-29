@@ -1,4 +1,5 @@
 import {
+  extendZodWithOpenApi,
   OpenAPIRegistry,
   OpenApiGeneratorV3,
 } from '@asteasolutions/zod-to-openapi';
@@ -11,8 +12,19 @@ import {
   registerDtoSchema,
   registerResponseDtoSchema,
 } from './dtos/auth.dto';
+import {
+  resumeListResponseSchema,
+  resumeUploadResponseSchema,
+} from './dtos/resume.dto';
+
+extendZodWithOpenApi(z);
 
 const registry = new OpenAPIRegistry();
+registry.registerComponent('securitySchemes', 'bearerAuth', {
+  type: 'http',
+  scheme: 'bearer',
+  bearerFormat: 'JWT',
+});
 
 registry.registerPath({
   method: 'get',
@@ -28,6 +40,57 @@ registry.registerPath({
           schema: z.object({ status: z.literal('ok') }),
         },
       },
+    },
+  },
+});
+
+registry.registerPath({
+  method: 'get',
+  path: '/api/resumes',
+  tags: ['Resumes'],
+  summary: 'List the signed-in user’s resumes',
+  security: [{ bearerAuth: [] }],
+  responses: {
+    200: {
+      description: 'User resumes',
+      content: { 'application/json': { schema: resumeListResponseSchema } },
+    },
+    401: {
+      description: 'Authentication required',
+      content: { 'application/json': { schema: authErrorResponseDtoSchema } },
+    },
+  },
+});
+
+registry.registerPath({
+  method: 'post',
+  path: '/api/resumes',
+  tags: ['Resumes'],
+  summary: 'Upload a resume',
+  security: [{ bearerAuth: [] }],
+  request: {
+    body: {
+      content: {
+        'multipart/form-data': {
+          schema: z.object({
+            resume: z.string().openapi({ format: 'binary' }),
+          }),
+        },
+      },
+    },
+  },
+  responses: {
+    201: {
+      description: 'Resume uploaded',
+      content: { 'application/json': { schema: resumeUploadResponseSchema } },
+    },
+    400: {
+      description: 'Invalid file upload',
+      content: { 'application/json': { schema: authErrorResponseDtoSchema } },
+    },
+    401: {
+      description: 'Authentication required',
+      content: { 'application/json': { schema: authErrorResponseDtoSchema } },
     },
   },
 });

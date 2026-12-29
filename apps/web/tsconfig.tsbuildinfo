@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/main.tsx"],"version":"5.9.3"}
+{"root":["./src/App.tsx","./src/Routes.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/Home.tsx","./src/components/Login.tsx","./src/components/Register.tsx","./src/components/Resumes.tsx","./src/components/forms/RegisterForm.tsx","./src/components/forms/SignInForm.tsx","./src/services/authApi.ts","./src/services/resumeApi.ts"],"version":"5.9.3"}

@@ -4,6 +4,8 @@ import swaggerUi from 'swagger-ui-express';
 
 import { openApiDocument } from './openapi';
 import authRouter from './routes/auth.Routes';
+import resumeRouter from './routes/resume.Routes';
+import { authenticate } from './middleware/authenticate';
 
 const app = express();
 
@@ -16,6 +18,7 @@ app.get('/openapi.json', (_request, response) => {
 });
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 app.use('/api/auth', authRouter);
+app.use('/api/resumes', authenticate, resumeRouter);
 
 app.get('/health', (_request: Request, response: Response) => {
   response.json({ status: 'ok' });
