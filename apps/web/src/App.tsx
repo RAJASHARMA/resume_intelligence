@@ -1,8 +1,12 @@
+import { BrowserRouter } from 'react-router-dom';
+
+import AppRoutes from './Routes';
+import './App.css';
+
 export default function App() {
   return (
-    <main>
-      <h1>Resume Intelligence</h1>
-      <p>The application is running.</p>
-    </main>
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }
