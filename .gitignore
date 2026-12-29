@@ -1,0 +1,10 @@
+# Dependencies present in the workspace
+node_modules/
+**/dist/
+apps/api/uploads/
+
+
+
+# env files
+.env
+.env.*
