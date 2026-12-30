@@ -35,28 +35,75 @@ model User {
 }
 
 model Resume {
-  id               String          @id @default(uuid()) @db.Uuid
-  userId           String          @map("user_id") @db.Uuid
-  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  originalFileName String          @map("original_file_name") @db.VarChar(255)
-  storedFileName   String          @map("stored_file_name") @db.VarChar(255)
-  filePath         String          @map("file_path")
-  mimeType         String          @map("mime_type") @db.VarChar(255)
-  fileSize         Int             @map("file_size")
-  rawText          String?         @map("raw_text") @db.Text
-  candidateName    String?         @map("candidate_name") @db.VarChar(255)
-  email            String?         @db.VarChar(255)
-  phone            String?         @db.VarChar(50)
-  location         String?         @db.VarChar(255)
-  totalExperience  Decimal?        @map("total_experience") @db.Decimal(5, 2)
-  status           ResumeStatus    @default(PENDING)
+  id               String             @id @default(uuid()) @db.Uuid
+  userId           String             @map("user_id") @db.Uuid
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  originalFileName String             @map("original_file_name") @db.VarChar(255)
+  storedFileName   String             @map("stored_file_name") @db.VarChar(255)
+  filePath         String             @map("file_path")
+  mimeType         String             @map("mime_type") @db.VarChar(255)
+  fileSize         Int                @map("file_size")
+  rawText          String?            @map("raw_text") @db.Text
+  candidateName    String?            @map("candidate_name") @db.VarChar(255)
+  email            String?            @db.VarChar(255)
+  phone            String?            @db.VarChar(50)
+  location         String?            @db.VarChar(255)
+  totalExperience  Decimal?           @map("total_experience") @db.Decimal(5, 2)
+  status           ResumeStatus       @default(PENDING)
   processingJobs   ProcessingJob[]
-  createdAt        DateTime        @default(now()) @map("created_at")
-  updatedAt        DateTime        @updatedAt @map("updated_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  skills           ResumeSkill[]
+  education        ResumeEducation[]
+  experiences      ResumeExperience[]
 
   @@index([userId, status])
   @@index([userId, createdAt])
   @@map("resumes")
+}
+
+model ResumeSkill {
+  id             String   @id @default(uuid()) @db.Uuid
+  resumeId       String   @map("resume_id") @db.Uuid
+  resume         Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  name           String
+  normalizedName String   @map("normalized_name")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@unique([resumeId, normalizedName])
+  @@index([normalizedName])
+  @@map("resume_skills")
+}
+
+model ResumeEducation {
+  id           String   @id @default(uuid()) @db.Uuid
+  resumeId     String   @map("resume_id") @db.Uuid
+  resume       Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  institution  String?
+  degree       String?
+  fieldOfStudy String?  @map("field_of_study")
+  startYear    Int?     @map("start_year")
+  endYear      Int?     @map("end_year")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([institution])
+  @@map("resume_education")
+}
+
+model ResumeExperience {
+  id          String    @id @default(uuid()) @db.Uuid
+  resumeId    String    @map("resume_id") @db.Uuid
+  resume      Resume    @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  company     String?
+  jobTitle    String?   @map("job_title")
+  description String?   @db.Text
+  startDate   DateTime? @map("start_date")
+  endDate     DateTime? @map("end_date")
+  isCurrent   Boolean   @default(false) @map("is_current")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([company])
+  @@map("resume_experiences")
 }
 
 model ProcessingJob {

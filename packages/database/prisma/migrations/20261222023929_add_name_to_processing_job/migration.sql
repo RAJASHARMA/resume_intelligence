@@ -1,2 +1,2 @@
--- AlterTable
-ALTER TABLE "processing_jobs" ALTER COLUMN "name" DROP DEFAULT;
+-- The processing_jobs name column is added in the following consolidated migration.
+-- This migration remains as a no-op to preserve the recorded migration history.
