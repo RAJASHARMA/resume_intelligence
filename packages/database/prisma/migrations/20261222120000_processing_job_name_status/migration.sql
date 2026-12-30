@@ -7,3 +7,4 @@ ALTER TABLE "processing_jobs" ALTER COLUMN "status" TYPE "ProcessingStatus" USIN
 ALTER TABLE "processing_jobs" ALTER COLUMN "status" SET DEFAULT 'WAITING';
 DROP TYPE "ProcessingStatus_old";
 ALTER TABLE "processing_jobs" ADD COLUMN "name" VARCHAR(100) NOT NULL DEFAULT 'resume-process';
+ALTER TABLE "processing_jobs" ALTER COLUMN "name" DROP DEFAULT;
