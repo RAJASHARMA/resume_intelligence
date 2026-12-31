@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import type { ParsedResume } from '../services/resumeParser.Service';
 
 const prisma = new PrismaClient();
 
@@ -50,14 +51,55 @@ export const markResumeProcessingCompleted = (
   resumeId: string,
   processingJobId: string,
   rawText: string,
+  parsed: ParsedResume,
 ) =>
-  prisma.$transaction([
-    prisma.resume.update({
+  prisma.$transaction(async (transaction) => {
+    await transaction.resume.update({
       where: { id: resumeId },
-      data: { status: 'COMPLETED', rawText },
-    }),
-    prisma.processingJob.update({
+      data: {
+        status: 'COMPLETED',
+        rawText,
+        candidateName: parsed.candidateName,
+        email: parsed.email,
+        phone: parsed.phone,
+        location: parsed.location,
+        totalExperience: parsed.totalExperience,
+      },
+    });
+
+    await Promise.all([
+      transaction.resumeSkill.deleteMany({ where: { resumeId } }),
+      transaction.resumeEducation.deleteMany({ where: { resumeId } }),
+      transaction.resumeExperience.deleteMany({ where: { resumeId } }),
+    ]);
+
+    if (parsed.skills.length) {
+      await transaction.resumeSkill.createMany({
+        data: parsed.skills.map((skill) => ({ resumeId, ...skill })),
+      });
+    }
+    if (parsed.education.length) {
+      await transaction.resumeEducation.createMany({
+        data: parsed.education.map((education) => ({ resumeId, ...education })),
+      });
+    }
+    if (parsed.experiences.length) {
+      await transaction.resumeExperience.createMany({
+        data: parsed.experiences.map((experience) => ({
+          resumeId,
+          ...experience,
+        })),
+      });
+    }
+
+    await transaction.processingJob.update({
       where: { id: processingJobId },
       data: { status: 'COMPLETED', completedAt: new Date() },
-    }),
-  ]);
+    });
+  });
+
+export const getResumeRawText = (resumeId: string) =>
+  prisma.resume.findUnique({
+    where: { id: resumeId },
+    select: { rawText: true },
+  });

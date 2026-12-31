@@ -61,6 +61,12 @@ Manual screening is time-consuming, inconsistent, and error-prone. There’s a s
 
 The web application is available at `http://localhost:5173`, the API at `http://localhost:5000`, and the API documentation at `http://localhost:5000/docs`.
 
+Start the OCR and parser workers with:
+
+```bash
+docker compose up -d --build ocr-worker parser-worker
+```
+
 To stop the database container, run:
 
 ```bash

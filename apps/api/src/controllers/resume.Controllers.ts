@@ -77,14 +77,11 @@ export const uploadResume = async (
       resume.id,
       'resume-process',
     );
-    await publishResumeJob(
-      {
-        resumeId: resume.id,
-        storedFileName: resume.storedFileName,
-        processingJobId: processingJob.id,
-      },
-      processingJob.id,
-    );
+    await publishResumeJob({
+      resumeId: resume.id,
+      storedFileName: resume.storedFileName,
+      processingJobId: processingJob.id,
+    });
     await setResumeProcessingQueueJob(processingJob.id, processingJob.id);
 
     return response.status(201).json({

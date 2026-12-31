@@ -8,8 +8,10 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "start": "node dist/server.js",
-    "worker:dev": "tsx watch src/workers/resumeWorker.ts",
-    "worker": "node dist/workers/resumeWorker.js"
+    "worker:dev": "tsx watch src/workers/ocrWorker.ts",
+    "worker": "node dist/workers/ocrWorker.js",
+    "worker:parser:dev": "tsx watch src/workers/parserWorker.ts",
+    "worker:parser": "node dist/workers/parserWorker.js"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^7.3.4",
