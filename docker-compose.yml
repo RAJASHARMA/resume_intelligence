@@ -26,10 +26,27 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-  resume-worker:
+  ocr-worker:
     build:
       context: .
       dockerfile: apps/api/Dockerfile.worker
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL_DOCKER}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER:-resume_user}:${RABBITMQ_PASSWORD:-change_me}@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./apps/api/uploads:/app/apps/api/uploads
+  parser-worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile.worker
+    command:
+      ['npm', 'run', 'worker:parser', '--workspace=@resume-intelligence/api']
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL_DOCKER}
